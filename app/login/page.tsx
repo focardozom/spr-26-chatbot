@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { API_KEY_STORAGE } from "@/lib/storage";
 
 export default function SetupPage() {
@@ -32,6 +33,15 @@ export default function SetupPage() {
     <div className="flex min-h-screen flex-col items-center justify-center p-6">
       <div className="w-full max-w-md space-y-8 rounded-lg border border-gray-200 bg-white p-8 shadow-md dark:border-gray-700 dark:bg-gray-800">
         <div className="text-center">
+          <div className="mb-4 flex justify-center">
+            <Image
+              src="/images/logo.png"
+              alt="IBEM Logo"
+              width={120}
+              height={120}
+              priority
+            />
+          </div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">IBEM Chatbot</h1>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Ingresa tu API key de OpenAI para comenzar
