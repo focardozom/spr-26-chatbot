@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { generateDynamicPrompt } from '@/lib/utils/generateDynamicPrompt';
+import { getApiKey, saveConversation } from '@/lib/storage';
 import DrugUseSidebar from './DrugUseSidebar';
 
 interface Message {
@@ -178,14 +179,29 @@ export default function ChatInterface() {
       newMessage: input
     });
   
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: 'No se encontró la API key. Por favor, recarga la página e ingrésala de nuevo.',
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      // Call chat API with the simulation prompt included
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           messages: messagesToSend,
-          simulationMode: true  // Indicate this is a simulation
+          simulationMode: true,
+          apiKey,
         }),
       });
       
@@ -305,28 +321,13 @@ export default function ChatInterface() {
     setSaveSuccess(null);
 
     try {
-      const response = await fetch('/api/conversations', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          title,
-          messages: messages.map(m => ({
-            role: m.role,
-            content: m.content,
-            timestamp: m.timestamp || new Date().toISOString()
-          }))
-        }),
-      });
+      saveConversation(title, messages.map(m => ({
+        role: m.role,
+        content: m.content,
+        timestamp: m.timestamp || new Date().toISOString()
+      })));
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Error al guardar la conversación');
-      }
-
-      setSaveSuccess('¡Conversación guardada exitosamente!');
+      setSaveSuccess('¡Conversación guardada exitosamente en el navegador!');
       setShowSaveDialog(false);
       setTitle('');
     } catch (error) {
